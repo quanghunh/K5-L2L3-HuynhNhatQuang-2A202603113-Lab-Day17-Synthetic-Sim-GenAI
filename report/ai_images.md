@@ -1,6 +1,6 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ: **Z-Image-Turbo** (`Tongyi-MAI/Z-Image-Turbo`, Apache-2.0), chạy bằng `diffusers` 0.43.0 (`ZImagePipeline`) trên Kaggle Notebook (GPU Tesla T4 16 GB, bật `enable_model_cpu_offload()` 
+- Model / công cụ: **Z-Image-Turbo** (`Tongyi-MAI/Z-Image-Turbo`, Apache-2.0), chạy bằng `diffusers` 0.43.0 (`ZImagePipeline`) trên Kaggle Notebook (GPU Tesla T4 16 GB, bật `enable_model_cpu_offload()`). 
 - Prompt (ghi các prompt đã dùng): giữ nguyên prompt gợi ý của đề, ghép thêm phần mô tả chi tiết cho từng kịch bản và một hậu tố style dashcam chung, vì Z-Image-Turbo cho kết quả tốt hơn với prompt dài.
   - Hậu tố chung (STYLE): `front-facing dashcam view from a car at hood level, wide-angle lens, slight fisheye distortion, realistic dashcam footage, natural colors, slight motion blur, photorealistic, highly detailed`
   - **G1 – Trẻ em xuất hiện từ sau xe buýt đang đỗ:** `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus, a small child in a school uniform suddenly stepping into the road from behind a large parked city bus on the right side, partially occluded by the bus, motorbikes parked on the sidewalk, narrow shophouses, daytime, close distance ahead of the car, <STYLE>`
