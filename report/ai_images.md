@@ -1,7 +1,30 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
-- Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+- Model / công cụ: **Z-Image-Turbo** (`Tongyi-MAI/Z-Image-Turbo`, Apache-2.0), chạy bằng `diffusers` 0.43.0 (`ZImagePipeline`) trên Kaggle Notebook (GPU Tesla T4 16 GB, bật `enable_model_cpu_offload()` 
+- Prompt (ghi các prompt đã dùng): giữ nguyên prompt gợi ý của đề, ghép thêm phần mô tả chi tiết cho từng kịch bản và một hậu tố style dashcam chung, vì Z-Image-Turbo cho kết quả tốt hơn với prompt dài.
+  - Hậu tố chung (STYLE): `front-facing dashcam view from a car at hood level, wide-angle lens, slight fisheye distortion, realistic dashcam footage, natural colors, slight motion blur, photorealistic, highly detailed`
+  - **G1 – Trẻ em xuất hiện từ sau xe buýt đang đỗ:** `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus, a small child in a school uniform suddenly stepping into the road from behind a large parked city bus on the right side, partially occluded by the bus, motorbikes parked on the sidewalk, narrow shophouses, daytime, close distance ahead of the car, <STYLE>`
+  - **G2 – Đêm mưa, người băng qua đường:** `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections, a pedestrian in a dark raincoat holding an umbrella crossing the road directly in front of the car on a zebra crosswalk, lit by headlights, rain streaks in the beams, water droplets on the windshield, wet asphalt reflecting neon signs and streetlights, <STYLE>`
+  - **G3 – Ngõ hẹp ban ngày, nhiều người và xe đỗ:** `dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime, very narrow alley between old tube houses, cars and motorbikes parked along both sides, several people walking and a street vendor, tangled overhead electric wires, plants on balconies, bright daylight with hard shadows, <STYLE>`
+  - **G4 – Sương mù hoặc ngược sáng:** `dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside, low visibility, dense fog, a bus and cars ahead with faint taillights, a person standing on the roadside barely visible, some shots with strong low sun backlight glare and lens flare, washed-out contrast, <STYLE>`
+  - **G5 – Giờ tan tầm đông đúc:** `dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians, Ho Chi Minh City rush hour, dense traffic of motorbikes, buses and cars, pedestrians crossing between vehicles, riders wearing helmets and raincoats, late afternoon light, busy shopfronts and billboards, <STYLE>`
+- Số ảnh sinh ra: **25** (5 nhóm × 5 ảnh)            Số ảnh giữ lại: **25** (loại 0 ảnh: không có ảnh nào người/xe biến dạng nặng hoặc sai góc nhìn đường phố; các lỗi bên dưới là lỗi nhẹ, vẫn gán nhãn được).
 - Lỗi thường gặp ở ảnh AI:
+  - **Chữ vô nghĩa:** biển số xe, bảng hiệu, chữ trên xe buýt là ký tự lộn xộn, không phải tiếng Việt (rõ nhất ở G2, G5, ví dụ bảng hiệu kiểu "DANTHION", "Sin Sin").
+  - **Bối cảnh lệch khỏi Việt Nam:** G2 ("Hanoi street") trông giống phố Trung Quốc/Đài Loan với nhiều biển đèn neon chữ Hán; G4 ra đường cao tốc có dải phân cách tôn, hai bên rừng cây, không giống đường Việt Nam. Model hiểu "Vietnamese" chủ yếu qua xe máy, nhà ống, dây điện.
+  - **Không đúng kịch bản ở chi tiết quan trọng:** G1 yêu cầu trẻ "bước ra từ sau xe buýt, bị che một phần", nhưng cả 5 ảnh trẻ đều đứng cạnh cửa xe buýt, thấy rõ toàn thân (chỉ 1/5 ảnh phải bật occluded); xe buýt lại nằm ngay giữa đường, quay đầu về phía camera thay vì đỗ bên phải. G2 không thấy giọt nước trên kính lái như prompt yêu cầu.
+  - **Ít đa dạng trong cùng nhóm:** đổi seed nhưng bố cục gần như giống nhau (G1: cùng xe buýt vàng, cùng một bé áo trắng quần xanh; G4: cùng con đường, cùng vị trí mặt trời và người đứng ở dải phân cách). Tập 25 ảnh thực chất chỉ có khoảng 5 "cảnh".
+  - **Vật ở xa quá nhỏ hoặc nhòe:** người ở G4 chỉ vài chục pixel và chìm trong sương, nhiều xe ở xa trong G5 dính vào nhau nên khó vẽ box tách từng xe.
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - **Hơn:**
+    - Thời tiết nhìn thấy được: mưa có vệt hạt mưa, đường ướt phản chiếu đèn (G2), sương mù và ngược sáng rõ (G4). Lô CARLA gần như không thấy mưa, đa số mặt đường khô.
+    - Bối cảnh gần Việt Nam hơn: xe máy, nhà ống, dây điện, người đội mũ bảo hiểm, áo mưa (G3, G5). CARLA dùng Town có sẵn, không có xe máy.
+    - Mật độ và đa dạng đối tượng cao hơn: G5 có 26–29 đối tượng/ảnh, có trẻ em, người cầm ô, người mặc áo mưa, nhiều mức che khuất thật. CARLA hầu hết chỉ 0–1 xe con và cùng một mẫu người áo kaki với visibility 1.00.
+    - Ảnh trông chân thực (photorealistic), không có lỗi hình học kiểu xe buýt xuyên cây, leo lề như CARLA.
+  - **Kém:**
+    - Không có nhãn sẵn: phải gán tay toàn bộ 223 box; CARLA xuất sẵn box, mask, visibility chính xác theo pixel.
+    - Không điều khiển được tham số: không đặt được khoảng cách (vd. xe buýt 10–12 m), mức che khuất, vị trí người như trong kịch bản; chỉ "nhờ" qua prompt và phần lớn bị bỏ qua (G1). CARLA chỉnh được từng tham số và tái lập chính xác.
+    - Không có dữ liệu đi kèm: không có depth, LiDAR, chuỗi frame liên tục hay nhiều camera; mỗi ảnh là một khung hình độc lập.
+    - Chi tiết sai: chữ/biển số vô nghĩa, bối cảnh trôi sang nước khác; với tập train có thể dạy model học các chi tiết không có thật.
+    - Ít đa dạng bố cục giữa các seed, và chậm (~2,5 phút/ảnh trên T4), nên tăng số lượng tốn kém hơn CARLA.
+  - **Kết luận:** ảnh AI hợp để bù các tình huống CARLA làm kém (mưa đêm, sương, đường đông xe máy kiểu Việt Nam), nhưng cần gán nhãn tay và kiểm tra kỹ; CARLA vẫn là nguồn chính khi cần nhãn chính xác và kiểm soát tham số kịch bản.
